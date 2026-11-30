@@ -208,7 +208,7 @@ function showHold0(d){if(d.bind!=='已綁定')return show(d);$('hi').textContent
   var od=function(k){return k==='未送集運'?'9999':(/^\d{4}-/.test(k)?k:'9998')};var by=function(a,b){return od(a.k)<od(b.k)?-1:1};
   var now=c.filter(function(g){return g.st==='待下單'}).sort(by),next=c.filter(function(g){return g.st!=='待下單'}).sort(by)[0];if(next&&next.k==='未送集運')next=Object.assign({},next,{lab:'還在日本的那批'});
   var L=function(a){return esc(a.map(function(g){return g.lab}).join('＋'))};
-  var h='<div class="box" style="font-size:15px"><b>📌 併單規則</b><div style="margin-top:6px;line-height:1.8">・最多併一次（累積兩批，寄出後歸零），約多等 1～2 週<br>・預購單無法併單<br>・<b>要併單請先不要下單，下單就會馬上出貨</b><br>・要併的批次超過 $300，並且還沒付過訂金，需要先結清才可以併單<br>・要下單請直接在「📦 我的訂單／下單」下單，金額會自動合併</div></div>';
+  var h='<div class="box" style="font-size:15px"><b>📌 併單規則</b><div style="margin-top:6px;line-height:1.8">・最多併一次（累積兩批，寄出後歸零），約多等 1～2 週<br>・預購單無法併單<br>・<b>要併單請先不要下單，下單就會馬上出貨</b><br>・要併的批次還沒付過訂金的話，需要先結清才可以併單（常客 $500 以下不用）<br>・要下單請直接在「📦 我的訂單／下單」下單，金額會自動合併</div></div>';
   if(pre.length)h+='<div class="note" style="margin:0 2px 8px">預購單不能併：'+L(pre)+'</div>';
   var sold=(d.groups||[]).filter(function(g){return g.st!=='出貨'&&g.mb&&!g.pre});if(sold.length&&now.length)h+='<div class="note" style="margin:0 2px 8px">這批已下賣貨便，無法併單：'+L(sold)+'</div>';
   if(now.length&&now.every(function(g){return g.hold})){h+='<div class="box"><b>✅ 已登記併單</b><div style="margin-top:8px;line-height:1.7">已經幫您登記併單囉 📦<br>'+L(now)+(next?' ＋ '+esc(next.lab)+' 一起寄，等 '+esc(next.lab)+'到齊會再通知您':' 一起寄，等下一批到齊會再通知您')+'，到時候再一起下單就好，這段時間請先不要下單喔，謝謝🙏</div><button class="main" id="hcancel" style="margin-top:12px;background:#e8e2da;color:#2a2622">取消併單</button><div class="err" id="he"></div></div>';$('m').innerHTML=h;return}

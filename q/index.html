@@ -65,6 +65,25 @@ details.box summary{font-weight:700;cursor:pointer}
 .say{display:flex;gap:6px;margin-top:6px}
 .say input{flex:1;font-size:15px;padding:8px;border:1px solid #d9d1c7;border-radius:10px}
 .say button{border:0;background:#6b5443;color:#fff;border-radius:10px;padding:0 12px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.scell{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.spic{aspect-ratio:1;background:#f4eee7;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:13px}
+.spic img{width:100%;height:100%;object-fit:cover}
+.sout .spic img{filter:grayscale(1);opacity:.45}.sout .snm,.sout .spr{color:#b8b0a6}
+.sbd{padding:8px 10px;flex:1}.snm{font-size:14px;font-weight:700;line-height:1.35}.spr{color:var(--red);font-weight:800;font-size:17px;margin-top:2px}
+.swh{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin:3px 0}.stw{background:#e3f4e1;color:#1d6b35}.sjp{background:#e8f0fe;color:#2856a3}
+.slf{font-size:12px;color:var(--sub)}.sfew{color:var(--red);font-weight:700}.sso{display:inline-block;background:#8a8178;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px}
+.sq{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 0}.sq button{width:34px;height:34px;border-radius:50%;border:2px solid #6b5443;background:#fff;color:#6b5443;font-size:18px}.sq b{min-width:20px;text-align:center;font-size:17px}
+.sadd{display:block;margin:4px 8px 8px;border:0;border-radius:10px;background:#6b5443;color:#fff;font-weight:700;font-size:14px;padding:10px 4px;text-align:center}.sdis{background:#d8d0c6}
+.srec{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.sok{color:#1F9D55;font-weight:700;white-space:nowrap}
+#sbar{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom));z-index:8;display:none}
+.stoast{background:#2a2622;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:8px}
+.sbarb{width:100%;display:flex;justify-content:space-between;align-items:center;background:#6b5443;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-size:16px;box-shadow:0 6px 16px rgba(60,40,20,.3);text-align:left}.sbarb small{font-size:12px;opacity:.85;font-weight:400}
+.ssheet{position:fixed;inset:0;background:rgba(40,30,20,.5);display:flex;align-items:flex-end;z-index:9}
+.sin{background:#fff;width:100%;max-width:640px;margin:auto auto 0;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto}
+.swarn{background:#fff2cc;color:#7a5500;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:700;margin:8px 0}
+.scr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.scr img{width:52px;height:52px;object-fit:cover;border-radius:8px}.snp{font-size:30px}.scn{flex:1;min-width:0;font-size:14px}
+.stot{display:flex;justify-content:space-between;font-size:17px;margin:10px 0 4px}.sghost{background:#efe8df!important;color:var(--ink)!important;margin-top:8px}
 </style>
 </head>
 <body>
@@ -92,7 +111,7 @@ function eta(g){
   if(g.st==='集運'&&/^\d{4}-\d{2}-\d{2}$/.test(g.k)){var d=addDays(g.k,14),w=new Date(d+'T12:00:00+09:00').getDay(),mon=addDays(d,w===0?-6:1-w);return d>=todayS()?'預計 '+md(mon)+'～'+md(addDays(mon,6))+' 那週通知下單':'快到囉，整理好就會通知下單'}
   if(g.st==='整理中')return '整理好就會通知下單';
   return ''}
-function tab(v){VIEW=v;if(v==='w')return loadW();if(v==='f')return loadF();if(v==='s')return loadS();var ck='hokoriMe'+(asTest?'T':''),old=null;try{old=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
+function tab(v){VIEW=v;var sb=document.getElementById('sbar');if(sb&&v!=='s')sb.style.display='none';if(v==='w')return loadW();if(v==='f')return loadF();if(v==='s')return loadS();var ck='hokoriMe'+(asTest?'T':''),old=null;try{old=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
   if(v==='b')old=null; /* 綁定頁一定要看最新的，不先顯示上次的 */
   if(old&&old.bind==='已綁定'){D=old;rend(v,old);$('at').textContent='更新中…（先顯示上次看到的）'}else $('m').innerHTML='<div class="empty">讀取中…</div>';
   call('客_我的').then(function(d){D=d;try{localStorage.setItem(ck,JSON.stringify(d))}catch(e){}if(VIEW!==v)return;rend(v,d)}).catch(function(x){if(old&&old.bind==='已綁定')$('at').textContent='更新失敗，顯示的是上次的資料';else fail(x)})}
@@ -202,7 +221,41 @@ function showHold0(d){if(d.bind!=='已綁定')return show(d);$('hi').textContent
   $('m').innerHTML=h;}
 function rend(v,d){v==='h'?showHold(d):v==='b'?showBind(d):show(d)}
 /* 出清區：還在準備中（妮妮 11/15：選單先空出來，後台用好再上） */
-function loadS(){$('hi').textContent='🛍️ 出清區';document.title='出清區｜日本扭蛋代購';$('at').textContent='';$('m').innerHTML='<div class="box" style="text-align:center;padding:28px 16px"><div style="font-size:40px">🛍️</div><b style="font-size:17px">出清區還在準備中</b><div class="note" style="margin-top:8px;line-height:1.7">之後現貨、出清商品會放在這裡，<br>按進來就能直接搶 🙌<br>上線時會在社群通知，敬請期待！</div></div>'}
+/* 出清區（妮妮 11/30）：上架的現貨，綁定的人選數量→加入購物車→確認下單就成立 */
+var S=null,CART={},PQ={},SREQ='';
+function loadS(){$('hi').textContent='🛍️ 出清區';document.title='出清區｜日本扭蛋代購';$('at').textContent='有現貨・買了直接加進你的訂單';if(!S)$('m').innerHTML='<div class="empty">讀取中…</div>';
+  call('客_出清清單').then(function(d){S=d;Object.keys(CART).forEach(function(k){var it=sIt(k);if(!it||it.q<=0)delete CART[k];else if(CART[k]>it.q)CART[k]=it.q});if(VIEW==='s')showS()}).catch(function(x){if(VIEW==='s')fail(x)})}
+function sIt(id){return ((S&&S.items)||[]).filter(function(x){return x.id===id})[0]}
+function sCartN(){var n=0,t=0;Object.keys(CART).forEach(function(k){var it=sIt(k);if(it){n+=CART[k];t+=CART[k]*it.p}});return {n:n,t:t}}
+function showS(msg){var L=S.items||[];var h='';
+  if(S.bind!=='已綁定')h+='<div class="box sbind">🔗 還沒綁定，先綁定才能下單喔<button class="main" style="margin-top:8px" onclick="tab(\'b\')">去綁定</button></div>';
+  if(!L.length)h+='<div class="empty">現在沒有上架的現貨，有新的會在社群通知喔 🙏</div>';
+  h+='<div class="sgrid">'+L.map(function(x){var out=x.q<=0;var lim=x.lim?Math.max(0,x.lim-x.mine):99;var max=Math.min(x.q-(CART[x.id]||0),lim);var pq=Math.min(PQ[x.id]||1,Math.max(1,max));
+    return '<div class="scell'+(out?' sout':'')+'"><div class="spic"'+(x.pic?' data-big="'+esc(x.pic)+'"':'')+'>'+(x.pic?'<img loading="lazy" src="'+pic(x.pic)+'" data-big="'+esc(x.pic)+'" alt="">':'<span>沒照片</span>')+'</div>'+
+      '<div class="sbd"><div class="snm">'+esc(x.n)+'</div><div class="spr">NT$'+x.p+'</div><div class="swh '+(x.tw?'stw':'sjp')+'">'+(x.tw?'🇹🇼 可馬上下單出貨':'🇯🇵 跟連線一起寄')+'</div>'+
+      (out?'<div class="sso">已售完</div>':'<div class="slf'+(x.q<=1?' sfew':'')+'">'+(x.q<=1?'只剩 1 個':'剩 '+x.q+' 個')+(x.lim?'・每人最多 '+x.lim+' 個':'')+'</div>')+
+      (x.memo?'<div class="sub">'+esc(x.memo)+'</div>':'')+'</div>'+
+      (out?'<div class="sadd sdis">已售完</div>':(S.bind!=='已綁定'?'':(max<=0?'<div class="sadd sdis">'+(lim<=0?'已買到上限':'都在購物車了')+'</div>':
+        '<div class="sq"><button onclick="sPq(\''+x.id+'\',-1)" aria-label="少一個">－</button><b>'+pq+'</b><button onclick="sPq(\''+x.id+'\',1)" aria-label="多一個">＋</button></div><button class="sadd" onclick="sAdd(\''+x.id+'\')">'+(CART[x.id]?'🛒 已加 '+CART[x.id]+' 個・再加':'加入購物車')+'</button>')))+'</div>'}).join('')+'</div>';
+  var R=S.mine||[];h+='<div class="box"><b>🧾 出清區購物紀錄</b>'+(R.length?R.map(function(r){return '<div class="srec"><span>'+esc(r.n)+' ×'+r.q+'</span><span class="sok">✅ 已加進我的訂單</span></div>'}).join(''):'<div class="sub" style="margin-top:6px">還沒有</div>')+'</div><div style="height:90px"></div>';
+  $('m').innerHTML=h;sBar(msg)}
+function sPq(id,d){var x=sIt(id);if(!x)return;var lim=x.lim?Math.max(0,x.lim-x.mine):99;var max=Math.min(x.q-(CART[id]||0),lim);PQ[id]=Math.max(1,Math.min(max,(PQ[id]||1)+d));showS()}
+function sAdd(id){var x=sIt(id);if(!x)return;var lim=x.lim?Math.max(0,x.lim-x.mine):99;var n=Math.min(PQ[id]||1,x.q-(CART[id]||0),lim);if(n<=0)return;CART[id]=(CART[id]||0)+n;PQ[id]=1;showS('🛒 已加入購物車，記得按最下面「確認下單」才算買到喔')}
+function sBar(msg){var b=$('sbar');if(!b){b=document.createElement('div');b.id='sbar';document.body.appendChild(b)}var c=sCartN();
+  if(VIEW!=='s'||!c.n){b.style.display='none';return}
+  b.style.display='block';b.innerHTML=(msg?'<div class="stoast">'+esc(msg)+'</div>':'')+'<button class="sbarb" onclick="sCart()"><span>🛒 '+c.n+' 件・NT$'+c.t+'<br><small>還沒下單喔</small></span><b>確認下單 ›</b></button>';if(msg)setTimeout(function(){var t=b.querySelector('.stoast');if(t)t.remove()},4000)}
+function sCart(err){var ks=Object.keys(CART).filter(function(k){return CART[k]>0&&sIt(k)});var c=sCartN();
+  var h='<div class="ssheet" onclick="if(event.target===this)sClose()"><div class="sin"><b style="font-size:18px">🛒 購物車</b><div class="swarn">⚠ 還沒買到喔！檢查數量後按最下面「確認下單」才算成立</div>'+
+    ks.map(function(k){var x=sIt(k);return '<div class="scr">'+(x.pic?'<img src="'+pic(x.pic)+'" alt="">':'<span class="snp">🛍️</span>')+'<span class="scn">'+esc(x.n)+'<br><b style="color:var(--red)">NT$'+x.p+'</b></span><span class="sq"><button onclick="sCq(\''+k+'\',-1)" aria-label="少一個">－</button><b>'+CART[k]+'</b><button onclick="sCq(\''+k+'\',1)" aria-label="多一個">＋</button></span></div>'}).join('')+
+    '<div class="stot"><span>合計</span><b>NT$'+c.t+'</b></div><div class="sub">按下去就成立，會加進你的訂單；要取消請私訊小幫手</div><div class="err" id="serr">'+esc(err||'')+'</div>'+
+    '<button class="main" id="sgo" onclick="sBuy()">確認下單</button><button class="main sghost" onclick="sClose()">繼續逛</button></div></div>';
+  var d=$('sdlg');if(!d){d=document.createElement('div');d.id='sdlg';document.body.appendChild(d)}d.innerHTML=h;$('sbar').style.display='none'}
+function sCq(k,d){var x=sIt(k);var lim=x.lim?Math.max(0,x.lim-x.mine):99;CART[k]=Math.max(0,Math.min(x.q,lim,CART[k]+d));if(!CART[k])delete CART[k];if(!sCartN().n){sClose();return}sCart()}
+function sClose(){var d=$('sdlg');if(d)d.innerHTML='';showS()}
+function sBuy(){var ks=Object.keys(CART).filter(function(k){return CART[k]>0});if(!ks.length)return;var b=$('sgo');b.disabled=true;var t0=Date.now();var tick=function(){var n=Math.round((Date.now()-t0)/1000);b.textContent=n<15?'⏳ 下單中，通常 5～10 秒，請不要關掉（已等 '+n+' 秒）':'⏳ 網路比較慢，還在處理中，請再等一下（已等 '+n+' 秒）'};tick();var tm=setInterval(tick,1000);if(!SREQ)SREQ='q'+Date.now()+Math.random().toString(36).slice(2,8);
+  call('客_出清下單',[ks.map(function(k){return {id:k,q:CART[k]}}),SREQ]).then(function(r){clearInterval(tm);SREQ='';CART={};var its=r.items||[];var tot=its.reduce(function(a,o){return a+o.p*o.q},0);
+    $('sdlg').innerHTML='<div class="ssheet"><div class="sin" style="text-align:center"><div style="font-size:48px">🎉</div><b style="font-size:19px">下單成功</b><div style="margin:8px 0;line-height:1.7">'+its.map(function(o){return esc(o.n)+' ×'+o.q}).join('<br>')+'<br><b>NT$'+tot+'</b></div><div class="sub">已經加進你的訂單，跟你還沒寄的東西一起寄。<br>要取消請私訊小幫手。</div><button class="main" style="margin-top:12px" onclick="$(\'sdlg\').innerHTML=\'\';S=null;loadS()">好</button></div></div>';try{localStorage.removeItem('hokoriMe'+(asTest?'T':''))}catch(e){}})
+  .catch(function(x){clearInterval(tm);if(!(x instanceof TypeError))SREQ='';call('客_出清清單').then(function(d){S=d;sCart(x.message)}).catch(function(){sCart(x.message)})})}
 /* 綁定帳號 */
 function showBind(d){if(d.bind!=='已綁定'){show(d);$('hi').textContent='🔗 綁定帳號';return}
   $('hi').textContent='🔗 綁定帳號';$('at').textContent='';$('m').innerHTML='<div class="box"><b>✅ 已經綁定好囉</b><div style="margin-top:8px;line-height:1.7">社群暱稱：<b>'+esc(d.show||d.c)+'</b><br>按下面選單「📦 我的訂單／下單」就能看訂單、貨態，到貨後也是在這裡下單。</div><div class="note" style="margin-top:8px">名字不對的話，請直接傳訊息給小幫手喔</div></div>'}

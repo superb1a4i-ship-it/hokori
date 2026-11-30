@@ -99,7 +99,11 @@ function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return
 function money(n){return '$'+Number(n||0).toLocaleString()}
 var idt='',asTest='',asC='',VIEW='o',D=null,W=null,START='o';
 function call(fn,args){var b={fn:fn,args:args||[]};if(asTest){b.as=asTest;b.asName=asTest;b.asC=asC;b.k=localStorage.getItem('hokoriKey')||''}else b.idt=idt;
-  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(j.err)throw new Error(j.err);return j.r})}
+  busyOn();return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){busyOff();if(j.err)throw new Error(j.err);return j.r},function(x){busyOff();throw x})}
+/* 妮妮 12/1：任何動作超過 1 秒還沒回來，畫面下方就顯示「處理中」和秒數，客人才不會以為當機 */
+var BUSY=0,BUSYT=0,BUSYI=null;function busyEl(){var d=document.getElementById('busy');if(!d){d=document.createElement('div');d.id='busy';d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99;background:#1F2B3D;color:#fff;padding:10px 16px;border-radius:999px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.25);display:none;white-space:nowrap';document.body.appendChild(d)}return d}
+function busyDraw(){var n=Math.round((Date.now()-BUSYT)/1000);var d=busyEl();if(BUSY>0&&n>=1){d.textContent=(n<15?'⏳ 處理中，請稍候':'⏳ 現在比較多人，還在處理中，請不要關掉')+'（'+n+' 秒）';d.style.display='block'}else d.style.display='none'}
+function busyOn(){if(!BUSY)BUSYT=Date.now();BUSY++;if(!BUSYI)BUSYI=setInterval(busyDraw,500)}function busyOff(){BUSY=Math.max(0,BUSY-1);if(!BUSY){clearInterval(BUSYI);BUSYI=null;busyEl().style.display='none'}}
 function pic(id){return id?'https:\/\/drive.google.com\/thumbnail?id='+encodeURIComponent(id)+'&sz=w400':''}
 function md(s){return s?(+s.slice(5,7))+'/'+(+s.slice(8,10)):''}
 function lt(s){if(!s||s.length<16)return s?md(s):'';var d=new Date(s.slice(0,10)+'T'+s.slice(11,16)+':00+09:00');if(isNaN(d))return md(s)+' '+s.slice(11);var p=function(n){return n<10?'0'+n:n};return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes())} /* 妮妮 11/15：系統存日本時間，客人看到自己手機的時區 */

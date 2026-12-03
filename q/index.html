@@ -71,7 +71,7 @@ details.box summary{font-weight:700;cursor:pointer}
 .spic img{width:100%;height:100%;object-fit:cover}
 .sout .spic img{filter:grayscale(1);opacity:.45}.sout .snm,.sout .spr{color:#b8b0a6}
 .sbd{padding:8px 10px;flex:1}.snm{font-size:14px;font-weight:700;line-height:1.35}.spr{color:var(--red);font-weight:800;font-size:17px;margin-top:2px}
-.swh{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin:3px 0}.stw{background:#e3f4e1;color:#1d6b35}.sjp{background:#e8f0fe;color:#2856a3}
+.swh{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin:3px 0}.stw{background:#e3f4e1;color:#1d6b35}.sjp{background:#e8f0fe;color:#2856a3}.sship{background:#fff1dc;color:#8a5a12}
 .slf{font-size:12px;color:var(--sub)}.sfew{color:var(--red);font-weight:700}.sso{display:inline-block;background:#8a8178;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px}
 .sq{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 0}.sq button{width:34px;height:34px;border-radius:50%;border:2px solid #6b5443;background:#fff;color:#6b5443;font-size:18px}.sq b{min-width:20px;text-align:center;font-size:17px}
 .sadd{display:block;margin:4px 8px 8px;border:0;border-radius:10px;background:#6b5443;color:#fff;font-weight:700;font-size:14px;padding:10px 4px;text-align:center}.sdis{background:#d8d0c6}
@@ -236,7 +236,7 @@ function showS(msg){var L=S.items||[];var h='';
   if(!L.length)h+='<div class="empty">現在沒有上架的現貨，有新的會在社群通知喔 🙏</div>';
   h+='<div class="sgrid">'+L.map(function(x){var out=x.q<=0;var lim=x.lim?Math.max(0,x.lim-x.mine):99;var max=Math.min(x.q-(CART[x.id]||0),lim);var pq=Math.min(PQ[x.id]||1,Math.max(1,max));
     return '<div class="scell'+(out?' sout':'')+'"><div class="spic"'+(x.pic?' data-big="'+esc(x.pic)+'"':'')+'>'+(x.pic?'<img loading="lazy" src="'+pic(x.pic)+'" data-big="'+esc(x.pic)+'" alt="">':'<span>沒照片</span>')+'</div>'+
-      '<div class="sbd"><div class="snm">'+esc(x.n)+'</div><div class="spr">NT$'+x.p+'</div><div class="swh '+(x.tw?'stw':'sjp')+'">'+(x.tw?'🇹🇼 可馬上下單出貨':'🇯🇵 跟連線一起寄')+'</div>'+
+      '<div class="sbd"><div class="snm">'+esc(x.n)+'</div><div class="spr">NT$'+x.p+'</div>'+((x.loc&&x.loc.length)?x.loc:[{k:x.tw?'tw':'jp',t:x.tw?'🇹🇼 在台灣':'🇯🇵 在日本・跟連線一起寄回'}]).map(function(p){return '<div class="swh '+(p.k==='tw'?'stw':p.k==='ship'?'sship':'sjp')+'">'+esc(p.t)+'</div>'}).join('')+
       (out?'<div class="sso">已售完</div>':'<div class="slf'+(x.q<=1?' sfew':'')+'">'+(x.q<=1?'只剩 1 個':'剩 '+x.q+' 個')+(x.lim?'・每人最多 '+x.lim+' 個':'')+'</div>')+
       (x.memo?'<div class="sub">'+esc(x.memo)+'</div>':'')+'</div>'+
       (out?'<div class="sadd sdis">已售完</div>':(S.bind!=='已綁定'?'':(max<=0?'<div class="sadd sdis">'+(lim<=0?'已買到上限':'都在購物車了')+'</div>':

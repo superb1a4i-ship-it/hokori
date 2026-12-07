@@ -4104,12 +4104,17 @@ function wishAn(w) {
 }
 
 function adWishRender() {
-    const ST = [ "許願中", "🔍 正在尋找", "🎉 找到了", "📣 已開團", "😢 找不到" ];
+    const ST = [ "許願中", "🔍 正在尋找", "🎉 許願成功", "😢 找不到" ];
+    const card = w => '<div class="adr" style="flex-wrap:wrap;align-items:flex-start"><div class="nm" style="min-width:100%"><b>' + esc(w.name) + '</b><span class="sm">　' + esc(w.at.slice(5)) + "</span>" + (w.n ? '<details style="margin-top:2px"><summary class="sm">🙋 ' + w.n + " 人想要（點我看是誰）</summary>" + '<div class="sm">' + w.who.map(esc).join("、") + "</div></details>" : '<div class="sm">🙋 0 人想要</div>') + (w.text ? '<div style="white-space:pre-wrap;margin:4px 0">' + esc(w.text) + "</div>" : "") + (w.link ? '<div class="sm"><a href="' + esc(w.link) + '" target="_blank">🔗 打開連結</a></div>' : "") + (w.pic ? pmPicPub(w.pic) : "") +
+        wishAn(w) + (w.msgs.length ? '<div class="sm" style="margin-top:4px">' + w.msgs.map(m => (m.staff ? "🧡 小幫手" : esc(m.name)) + "：" + esc(m.text)).join("<br>") + "</div>" : "") +
+        '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><select data-wst="' + esc(w.id) + '">' + ST.map(s => "<option" + (s === w.st ? " selected" : "") + ">" + s + "</option>").join("") + '</select><label class="sm" style="display:flex;align-items:center;gap:4px">開賣日<input type="date" data-wdate="' + esc(w.id) + '" value="' + esc(w.an && w.an.開賣日 || "") + '" style="width:auto"></label><input data-wre="' + esc(w.id) + '" placeholder="用小幫手的身分留言" style="flex:1;min-width:140px"><button class="small main" data-wsay="' + esc(w.id) + '">留言</button><button class="small" data-wdel="' + esc(w.id) + '">🗑 刪掉</button></div></div></div>';
+    /* 妮妮 12/7：成功、找不到的折起來，不佔頁面；打開還是可以改狀態、刪掉 */
+    const 進 = WS.filter(w => w.st !== "🎉 許願成功" && w.st !== "😢 找不到"), 成 = WS.filter(w => w.st === "🎉 許願成功"), 沒 = WS.filter(w => w.st === "😢 找不到");
+    const fold = (t, L) => L.length ? '<details style="margin-top:10px;border:1px solid #eee;border-radius:10px;padding:6px 10px;background:#fafafa"><summary style="cursor:pointer;font-weight:600">' + t + "（" + L.length + " 則）</summary>" + L.map(card).join("") + "</details>" : "";
     let h = '<div class="adsec"><div class="adm" style="margin:0 0 8px">' + [ "時間", "人數" ].map(s => '<button class="small' + (WSort === s ? " on" : "") + '" data-wsort="' + s + '">' + (s === "時間" ? "🆕 最新的在上面" : "🙋 想要的人數") + "</button>").join("") + "</div>";
     if (!WS.length) h += '<div class="hint">還沒有人許願</div>';
-    h += WS.map(w => '<div class="adr" style="flex-wrap:wrap;align-items:flex-start"><div class="nm" style="min-width:100%"><b>' + esc(w.name) + '</b><span class="sm">　' + esc(w.at.slice(5)) + "</span>" + (w.n ? '<details style="margin-top:2px"><summary class="sm">🙋 ' + w.n + " 人想要（點我看是誰）</summary>" + '<div class="sm">' + w.who.map(esc).join("、") + "</div></details>" : '<div class="sm">🙋 0 人想要</div>') + (w.text ? '<div style="white-space:pre-wrap;margin:4px 0">' + esc(w.text) + "</div>" : "") + (w.link ? '<div class="sm"><a href="' + esc(w.link) + '" target="_blank">🔗 打開連結</a></div>' : "") + (w.pic ? pmPicPub(w.pic) : "") +
-        wishAn(w) + (w.msgs.length ? '<div class="sm" style="margin-top:4px">' + w.msgs.map(m => (m.staff ? "🧡 小幫手" : esc(m.name)) + "：" + esc(m.text)).join("<br>") + "</div>" : "") +
-        '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><select data-wst="' + esc(w.id) + '">' + ST.map(s => "<option" + (s === w.st ? " selected" : "") + ">" + s + "</option>").join("") + '</select><label class="sm" style="display:flex;align-items:center;gap:4px">開賣日<input type="date" data-wdate="' + esc(w.id) + '" value="' + esc(w.an && w.an.開賣日 || "") + '" style="width:auto"></label><input data-wre="' + esc(w.id) + '" placeholder="用小幫手的身分留言" style="flex:1;min-width:140px"><button class="small main" data-wsay="' + esc(w.id) + '">留言</button><button class="small" data-wdel="' + esc(w.id) + '">🗑 刪掉</button></div></div></div>').join("");
+    else if (!進.length) h += '<div class="hint">沒有在找的願望 👍</div>';
+    h += 進.map(card).join("") + fold("🎉 許願成功", 成) + fold("😢 找不到", 沒);
     $("adBody").innerHTML = h + "</div>";
 }
 
@@ -4618,6 +4623,7 @@ $("tabAdmin").addEventListener("change", e => {
             const w = WS.find(y => y.id === d.wst);
             if (w) w.st = e.target.value;
             if (r && r !== "ok") alert(r);
+            adWishRender();
         });
         return;
     }

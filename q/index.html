@@ -96,7 +96,7 @@ details.box summary{font-weight:700;cursor:pointer}
 var API='https://script.google.com/macros/s/AKfycbwbCxq0ZAKj0Gcgb1guRp7CB_xROFBnZfk0gfd4Bpd43muHsmx7HSk5dPLHwlqWxqXrqA/exec',LIFF='2012273722-4vfR8J73',SHOP='https:\/\/myship.7-11.com.tw\/cart\/easy\/GM2501160986854';
 var $=function(i){return document.getElementById(i)};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function money(n){return '$'+Number(n||0).toLocaleString()}
+function money(n){n=Number(n||0);return (n<0?'-$':'$')+Math.abs(n).toLocaleString()} /* 妮妮 12/15：多付是負數要照實顯示 */
 var idt='',asTest='',asC='',VIEW='o',D=null,W=null,START='o';
 function call(fn,args){var b={fn:fn,args:args||[]};if(asTest){b.as=asTest;b.asName=asTest;b.asC=asC;b.k=localStorage.getItem('hokoriKey')||''}else b.idt=idt;
   busyOn();return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){busyOff();if(j.err)throw new Error(j.err);return j.r},function(x){busyOff();throw x})}
@@ -121,11 +121,11 @@ function tab(v){VIEW=v;var sb=document.getElementById('sbar');if(sb&&v!=='s')sb.
   call('客_我的').then(function(d){D=d;try{localStorage.setItem(ck,JSON.stringify(d))}catch(e){}if(VIEW!==v)return;rend(v,d)}).catch(function(x){if(old&&old.bind==='已綁定')$('at').textContent='更新失敗，顯示的是上次的資料';else fail(x)})}
 function 併伴(){var gs=(D&&D.groups)||[];var act=gs.filter(function(g){return !(g.st==='出貨'&&(!g.ship||g.ship.st==='已取件'))});var hold=act.filter(function(g){return g.st==='待下單'&&!g.mb&&g.hold});var od2=function(k){return k==='未送集運'?'9999':(/^\d{4}-/.test(k)?k:'9998')};var wn=act.filter(function(g){return ['待下單','出貨','等出貨','其他','待付款'].indexOf(g.st)<0&&!g.mb&&!g.pre}).sort(function(a,b){return od2(a.k)<od2(b.k)?-1:1})[0];return {hold:hold,wn:wn}} /* 妮妮 11/25：併單兩張卡都寫跟哪一批一起寄 */
 function grpHtml(g,i){
-  var fo=!g.items.length&&(g.fees||[]).length;var m=(fo?'手續費 ':'商品 ')+money(g.rev);if(g.dep>0)m+='　已付訂金 '+money(g.dep)+'　<b>尾款 '+money(Math.max(0,g.rev-g.dep))+'</b>'; /* 妮妮 11/21 */
+  var fo=!g.items.length&&(g.fees||[]).length;var m=(fo?'手續費 ':'商品 ')+money(g.rev);if(g.dep>0)m+='　已付訂金 '+money(g.dep)+'　<b>尾款 '+money(g.rev-g.dep)+'</b>'; /* 妮妮 11/21 */
   var PB=併伴();
-  if(g.st==='待下單')m+=g.hold?'<br><span class="tag hold">🔗 已登記併單</span> '+(PB.wn?'跟 '+esc(PB.wn.lab)+' 一起寄，等 '+esc(PB.wn.lab)+'到齊後會通知您一起下單，這段時間請先不要下單喔 🙏':'等下一批到再一起下單'):'<br><span class="due">要下單 '+money(Math.max(0,g.rev-g.dep))+'</span>';
+  if(g.st==='待下單')m+=g.hold?'<br><span class="tag hold">🔗 已登記併單</span> '+(PB.wn?'跟 '+esc(PB.wn.lab)+' 一起寄，等 '+esc(PB.wn.lab)+'到齊後會通知您一起下單，這段時間請先不要下單喔 🙏':'等下一批到再一起下單'):'<br><span class="due">要下單 '+money(g.rev-g.dep)+'</span>';
   else if(PB.hold.length&&PB.wn&&PB.wn.k===g.k)m+='<br><span class="tag hold">🔗 併單中</span> 這批會跟 '+esc(PB.hold.map(function(x){return x.lab}).join('、'))+' 一起寄，到齊後通知您下單 📦';
-  else if(g.st==='待付款')m+='<br><span class="due">🚚 已改宅配，待匯款 '+money(Math.max(0,g.rev-g.dep))+'</span>';
+  else if(g.st==='待付款')m+='<br><span class="due">🚚 已改宅配，待匯款 '+money(g.rev-g.dep)+'</span>';
   else if(g.st==='等出貨'&&/^宅配/.test(g.mb||''))m+='<br><span class="ok">🚚 宅配已付清</span>'; /* 妮妮 11/18：後面寄出時間不用寫 */
   else if(g.st==='等出貨')m+='<br><span class="ok">已下賣貨便</span>，'+(D&&D.wk2?D.wk2:'通常週五寄出，請留意簡訊')+'，到門市取貨付款';
   else if(g.st==='出貨')m+='<br><span class="ok">已寄出</span>';
@@ -163,7 +163,7 @@ function show(d){
   var h='<div class="note" style="color:#8a4b2f;background:#fdf1e7;border-radius:8px;padding:8px 10px;margin:0 0 10px;line-height:1.6">還沒收到下單通知前，請不要為了保留免運券提早下單 🙏<br>因作業流程為整批產出條碼，無法另外挑出還沒到貨的商品，提早下單造成賣貨便條碼過期，無法負責請見諒</div>';
   if(d.delay&&d.delay.d&&pend.length)h+='<div class="note" style="color:#6b5420;background:#F6EFDD;border-radius:10px;padding:10px 12px;margin:0 0 10px;line-height:1.7;font-size:14px">⏰ 已登記延後下單：<b>'+md(d.delay.d)+' 前下單</b>'+(d.delay.why?'<br>原因：'+esc(d.delay.why):'')+'</div>'; /* 妮妮 11/26 */
   var hw=act.filter(function(g){return g.st==='待付款'});
-  if(hw.length){var ha=hw.reduce(function(a,g){return a+Math.max(0,g.rev-g.dep)},0);h+='<div class="sum">🚚 已改宅配（'+esc(hw.map(function(g){return g.lab}).join('、'))+'）<br>宅配需要先付清尾款，請匯款：<b class="due">'+money(ha)+'</b></div><div class="box" style="line-height:1.7">'+(d.bankT?esc(d.bankT).replace(/\n/g,'<br>')+'<br><br>':'')+'<b>宅配需要先付清尾款後寄出</b><br>匯完請在官方賴傳<b>後五碼或截圖</b>給我們，謝謝<div class="note" style="margin-top:6px">要改收件資料或取消宅配，請聯絡小幫手</div></div>'}
+  if(hw.length){var ha=hw.reduce(function(a,g){return a+(g.rev-g.dep)},0);h+='<div class="sum">🚚 已改宅配（'+esc(hw.map(function(g){return g.lab}).join('、'))+'）<br>宅配需要先付清尾款，請匯款：<b class="due">'+money(ha)+'</b></div><div class="box" style="line-height:1.7">'+(d.bankT?esc(d.bankT).replace(/\n/g,'<br>')+'<br><br>':'')+'<b>宅配需要先付清尾款後寄出</b><br>匯完請在官方賴傳<b>後五碼或截圖</b>給我們，謝謝<div class="note" style="margin-top:6px">要改收件資料或取消宅配，請聯絡小幫手</div></div>'}
   if(pend.length&&!wait){var amt=pend.reduce(function(a,g){return a+g.rev-g.dep},0);var fill=amt<20?20:amt,back=amt<20?20-amt:0;
     h+='<div class="sum">🧾 這次要下單：<b>'+money(Math.max(amt,0))+'</b></div>'+(!free.length&&act.some(function(g){return g.st!=='待下單'&&g.st!=='出貨'&&g.st!=='等出貨'&&!g.mb&&!g.pre})?'<div class="note" style="margin:-4px 0 8px;color:#8a5a00">🔗 您有登記併單，下一批次還未到貨 📦 要先下的話，照下面的金額下單就好</div>':'');
     h+='<div class="order"><h3>🛒 這次要下的是：'+esc(pend.map(function(g){return g.lab}).join('、'))+'</h3>'+
